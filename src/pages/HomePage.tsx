@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { PRODUCTS, LOOKBOOK_HERO_IMAGE, CAMPAIGN_IMAGE, CURATED_CATEGORIES, COMMUNITY_POSTS } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
 import { TextAnimate } from '../components/magicui/text-animate';
 import { BlurFade } from '../components/magicui/blur-fade';
 import { ShineBorder } from '../components/magicui/shine-border';
+import { MOTION_EASINGS } from '../lib/motion';
 
-export const HomePage: React.FC = () => {
+interface HomePageProps {
+  introRevealed?: boolean;
+}
+
+export const HomePage: React.FC<HomePageProps> = ({ introRevealed = true }) => {
   const [activeNewArrivalTab, setActiveNewArrivalTab] = useState<string>('all');
 
   const newArrivalTabs = [
@@ -43,7 +49,10 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Master Title with Magic UI Text Animate */}
-              <h1 className="font-display-hero text-4xl sm:text-7xl lg:text-[88px] uppercase tracking-tight text-primary leading-[0.95] mb-4 sm:mb-6">
+              <h1
+                key={introRevealed ? 'hero-title-ready' : 'hero-title-init'}
+                className="font-display-hero text-4xl sm:text-7xl lg:text-[88px] uppercase tracking-tight text-primary leading-[0.95] mb-4 sm:mb-6"
+              >
                 <TextAnimate
                   by="word"
                   animation="blurInUp"
@@ -114,13 +123,20 @@ export const HomePage: React.FC = () => {
             {/* Right Column: Hero Fashion Photography with LCP Optimization */}
             <BlurFade delay={0.1} duration={0.5} yOffset={8} className="lg:col-span-5">
               <div className="relative w-full h-[320px] sm:h-[480px] lg:h-[720px] bg-surface-container-low overflow-hidden group border border-surface-container-high shadow-lg">
-                <img
-                  src={LOOKBOOK_HERO_IMAGE}
-                  alt="Downtown Originals Lookbook — Model wearing Metro Surplus M-65 Jacket in Washed Charcoal"
-                  fetchPriority="high"
-                  loading="eager"
-                  className="w-full h-full object-cover object-top transition-transform duration-500 ease-out md:group-hover:scale-105"
-                />
+                <motion.div
+                  initial={{ scale: 1.07 }}
+                  animate={{ scale: introRevealed ? 1 : 1.07 }}
+                  transition={{ duration: 0.9, ease: MOTION_EASINGS.editorial }}
+                  className="w-full h-full will-change-transform"
+                >
+                  <img
+                    src={LOOKBOOK_HERO_IMAGE}
+                    alt="Downtown Originals Lookbook — Model wearing Metro Surplus M-65 Jacket in Washed Charcoal"
+                    fetchPriority="high"
+                    loading="eager"
+                    className="w-full h-full object-cover object-top transition-transform duration-500 ease-out md:group-hover:scale-105"
+                  />
+                </motion.div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
                 {/* Floating Spec Badges */}

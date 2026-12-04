@@ -8,6 +8,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { SearchModal } from './components/SearchModal';
 import { SizeGuideModal } from './components/SizeGuideModal';
 import { BottomNav } from './components/BottomNav';
+import { OpeningCurtain } from './components/OpeningCurtain';
 import { HomePage } from './pages/HomePage';
 import { ShopPage } from './pages/ShopPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
@@ -34,6 +35,14 @@ const ScrollToTop: React.FC = () => {
 const AppContent: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isGlobalSizeGuideOpen, setIsGlobalSizeGuideOpen] = useState(false);
+  const [showOpeningCurtain, setShowOpeningCurtain] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname === '/';
+  });
+  const [heroRevealReady, setHeroRevealReady] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.location.pathname !== '/';
+  });
 
   // Global keyboard shortcut for search (e.g. '/' or 'Cmd+K')
   useEffect(() => {
@@ -57,6 +66,14 @@ const AppContent: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <ScrollToTop />
+
+      {/* Editorial Runway Opening Curtain on Homepage Entry */}
+      {showOpeningCurtain && (
+        <OpeningCurtain
+          onStartReveal={() => setHeroRevealReady(true)}
+          onComplete={() => setShowOpeningCurtain(false)}
+        />
+      )}
       
       {/* Site Header */}
       <Header onOpenSearch={() => setIsSearchOpen(true)} />
@@ -64,12 +81,12 @@ const AppContent: React.FC = () => {
       {/* Main Routed View */}
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<HomePage introRevealed={heroRevealReady} />} />
           <Route path="/shop" element={<ShopPage />} />
           <Route path="/product/:slug" element={<ProductDetailPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="*" element={<HomePage />} />
+          <Route path="*" element={<HomePage introRevealed={heroRevealReady} />} />
         </Routes>
       </main>
 
